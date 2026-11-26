@@ -32,6 +32,8 @@ Client Fire TV → API Casflix → MovieCatalog e file video   (fase futura)
 
 Casflix non rimuove né aggira protezioni anticopia. HandBrake non riesce a leggere molti DVD protetti; l'applicazione non include strumenti per bypassarle.
 
+Il progetto è distribuito con licenza MIT; consulta [LICENSE](LICENSE) per le condizioni di riuso e modifica.
+
 Il DVD potrebbe non contenere il titolo commerciale: l'etichetta del volume può essere vuota, generica o diversa dal titolo del film. In quel caso inserisci il titolo a mano.
 
 ## Requisiti
