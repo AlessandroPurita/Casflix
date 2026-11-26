@@ -2,6 +2,9 @@
 /out/
 /target/
 *.class
+/firetv/.gradle/
+/firetv/app/build/
+/firetv/local.properties
 
 # Personal media and DVD images: keep them out of the source repository
 *.mkv
