@@ -1,0 +1,27 @@
+# Java build output
+/out/
+/target/
+*.class
+
+# Personal media and DVD images: keep them out of the source repository
+*.mkv
+*.mp4
+*.m4v
+*.avi
+*.mov
+*.wmv
+*.webm
+*.mpg
+*.mpeg
+*.ts
+*.iso
+*.vob
+*.bup
+*.ifo
+*.casflix.properties
+
+# Local editor and operating-system files
+/.vscode/
+.DS_Store
+Thumbs.db
+*.log
