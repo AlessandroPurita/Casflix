@@ -4,23 +4,40 @@ Casflix sta diventando un sistema autonomo e modulare per importare, catalogare 
 
 ## Architettura
 
-Il progetto è organizzato per componenti sostituibili:
+Per un'applicazione multimediale domestica, conviene separare le responsabilità e far dipendere l'interfaccia dalle funzioni offerte dal sistema, non dai dettagli dei programmi o del tipo di archivio scelti.
 
-- `casflix.application`: punto di avvio che collega interfaccia e adattatori scelti.
-- `casflix.ui`: interfaccia desktop Windows che usa le interfacce, senza dipendere dalle implementazioni concrete.
-- `casflix.transcoding`: interfaccia `VideoTranscoder` e adattatore `HandBrakeCliTranscoder`; i dettagli dei comandi HandBrake restano fuori dall'interfaccia e dal catalogo.
-- `casflix.catalog`: interfaccia `MovieCatalog` e implementazione `FileMovieCatalog`, che sceglie i percorsi e salva i metadati Casflix accanto ai video.
-- `casflix.server`: server HTTP locale che legge il catalogo, mostra una pagina di libreria e trasmette i file con supporto alle richieste Range per la ricerca nel video.
-- `casflix.domain`: modello condiviso `Movie`.
+Una struttura di riferimento può essere divisa così:
 
-Il server è il primo passo per l'accesso dalla TV. Il client Fire TV nativo resta da realizzare; per ora la pagina web elenca i film, ma la riproduzione MKV dipende dal supporto del browser/dispositivo. Il server non transcodifica i video.
+- **Dominio**: modelli e regole proprie della raccolta, senza dipendenze da interfacce grafiche, server o strumenti esterni.
+- **Applicazione**: operazioni dell'utente, come importare un disco, registrare un film o consultare la libreria.
+- **Porte**: interfacce che descrivono ciò di cui l'applicazione ha bisogno, per esempio un catalogo, un motore di conversione o un servizio di metadati.
+- **Adattatori**: implementazioni concrete delle porte, come archivio su file, database, HandBrake, FFmpeg o server HTTP.
+- **Client**: interfacce desktop, browser e app per dispositivi TV; ciascuna usa le stesse operazioni esposte dall'applicazione o dall'API.
 
-```text
-DVD → interfaccia Casflix → VideoTranscoder → file MKV
-                           MovieCatalog   → catalogo Casflix
-
-Client Fire TV → API Casflix → MovieCatalog e file video   (fase futura)
+```mermaid
+flowchart LR
+    Desktop[Interfaccia di importazione] --> UseCases[Operazioni dell'applicazione]
+    Tv[Browser o app TV] --> Api[API del server]
+    Api --> UseCases
+    UseCases --> Domain[Modelli e regole]
+    UseCases --> Ports[Interfacce: catalogo e conversione]
+    CatalogAdapter[Adattatore catalogo: file o database] -. implementa .-> Ports
+    EncoderAdapter[Adattatore conversione: HandBrake o altro] -. implementa .-> Ports
+    CatalogAdapter --> Storage[(Video e metadati)]
 ```
+
+Il punto di avvio collega le interfacce agli adattatori scelti. Così, cambiare da un archivio su file a un database o da un motore di conversione a un altro non richiede di riscrivere i flussi dell'interfaccia. È utile mantenere il catalogo come fonte dei metadati e dei percorsi dei video; il server può poi esporre la libreria ai client senza assumere il ruolo di convertitore.
+
+### Come si applica a Casflix
+
+- `casflix.domain`: modello condiviso `Movie`.
+- `casflix.catalog`: porta `MovieCatalog` e adattatore `FileMovieCatalog`, che sceglie i percorsi e salva i metadati accanto ai video.
+- `casflix.transcoding`: porta `VideoTranscoder` e adattatore `HandBrakeCliTranscoder`; i comandi specifici di HandBrake restano nell'adattatore.
+- `casflix.ui`: interfaccia desktop per selezionare il DVD e avviare l'importazione.
+- `casflix.server`: server HTTP locale, pagina web, API del catalogo e streaming con supporto alle richieste Range.
+- `casflix.application`: punto di avvio dell'interfaccia desktop, che collega le implementazioni attuali.
+
+Casflix implementa già l'importazione, il catalogo su file e il server locale. Il client Fire TV nativo è ancora da realizzare; la riproduzione MKV nella pagina web dipende dal supporto del browser o del dispositivo. Il server non transcodifica i video.
 
 ## Funzioni attuali
 
